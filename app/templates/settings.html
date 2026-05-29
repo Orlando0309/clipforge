@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ClipForge — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="geo-bg" aria-hidden="true">
+    <span class="geo-blob geo-blob-1"></span>
+    <span class="geo-blob geo-blob-2"></span>
+    <span class="geo-blob geo-blob-3"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">✦</span>
+      <span class="brand-text">ClipForge</span>
+    </a>
+    <nav class="topnav">
+      <a class="topnav-link" href="/">Studio</a>
+      <a class="topnav-link active" href="/settings">Settings</a>
+    </nav>
+  </header>
+
+  <section class="hero hero-tight">
+    <h1>Settings</h1>
+    <p>Configure your LLM, transcription, render defaults, and selection weights — saved locally and
+       encrypted on disk. API keys are stored with Fernet symmetric encryption (key at
+       <code>.clipforge_secret</code>, gitignored). Per-video knobs stay on the Studio page.</p>
+  </section>
+
+  <main class="layout layout-single">
+    <form id="settings-form" class="card settings-card">
+
+      <h2 class="card-title">LLM</h2>
+      <p class="field-hint">Any LiteLLM model string — e.g. <code>ollama/gpt-oss:120b</code>,
+         <code>gpt-4o-mini</code>, <code>anthropic/claude-opus-4-5</code>,
+         <code>groq/llama-3.3-70b-versatile</code>.</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="llm_model">Model</label>
+          <input id="llm_model" name="llm_model" type="text">
+        </div>
+        <div class="field">
+          <label for="llm_api_base">API base (Ollama only)</label>
+          <input id="llm_api_base" name="llm_api_base" type="text">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="ollama_api_key">Ollama API key</label>
+          <input id="ollama_api_key" name="ollama_api_key" type="password" autocomplete="off" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label for="openai_api_key">OpenAI API key</label>
+          <input id="openai_api_key" name="openai_api_key" type="password" autocomplete="off" placeholder="••••••••">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="anthropic_api_key">Anthropic API key</label>
+          <input id="anthropic_api_key" name="anthropic_api_key" type="password" autocomplete="off" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label for="groq_api_key">Groq API key</label>
+          <input id="groq_api_key" name="groq_api_key" type="password" autocomplete="off" placeholder="••••••••">
+        </div>
+      </div>
+      <p class="field-hint">Key fields show <code>••••••••</code> if already saved. Leave blank to keep the existing value; type a new one to replace it.</p>
+
+      <h2 class="card-title">Transcription (faster-whisper)</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="whisper_model">Model</label>
+          <select id="whisper_model" name="whisper_model">
+            <option value="tiny">tiny</option>
+            <option value="base">base</option>
+            <option value="small">small</option>
+            <option value="medium">medium</option>
+            <option value="large-v3">large-v3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="whisper_device">Device</label>
+          <select id="whisper_device" name="whisper_device">
+            <option value="cpu">cpu</option>
+            <option value="cuda">cuda</option>
+            <option value="auto">auto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="whisper_compute_type">Compute type</label>
+          <select id="whisper_compute_type" name="whisper_compute_type">
+            <option value="int8">int8</option>
+            <option value="int8_float16">int8_float16</option>
+            <option value="float16">float16</option>
+            <option value="float32">float32</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 class="card-title">Render</h2>
+      <div class="toggle-grid">
+        <label class="toggle"><input type="checkbox" id="vertical" name="vertical"><span>9:16 vertical crop</span></label>
+        <label class="toggle"><input type="checkbox" id="burn_captions" name="burn_captions"><span>Burn TikTok karaoke captions</span></label>
+        <label class="toggle"><input type="checkbox" id="burn_title" name="burn_title"><span>Burn clip title banner</span></label>
+        <label class="toggle"><input type="checkbox" id="compose" name="compose"><span>LLM editor: stitch setup→payoff</span></label>
+      </div>
+
+      <h2 class="card-title">Selection &amp; scoring</h2>
+      <p class="field-hint">Buzz score = LLM virality × <code>llm_weight</code> + audio energy × <code>audio_weight</code> (normalised).
+         <code>sensitivity</code> sets the default threshold; <code>max_clips</code> is an optional ceiling (0 = no cap).
+         All four are also per-video overridable on the Studio page.</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="llm_weight">LLM weight</label>
+          <input id="llm_weight" name="llm_weight" type="number" min="0" max="1" step="0.05">
+        </div>
+        <div class="field">
+          <label for="audio_weight">Audio weight</label>
+          <input id="audio_weight" name="audio_weight" type="number" min="0" max="1" step="0.05">
+        </div>
+        <div class="field">
+          <label for="sensitivity">Default sensitivity</label>
+          <input id="sensitivity" name="sensitivity" type="number" min="0" max="1" step="0.05">
+        </div>
+        <div class="field">
+          <label for="max_clips">Default max clips</label>
+          <input id="max_clips" name="max_clips" type="number" min="0" max="30" step="1">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-button"><span>Save settings</span><span class="primary-button-arrow">✓</span></button>
+        <span class="save-status" id="save-status"></span>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    Settings persist to <code>.clipforge_settings.json</code> (gitignored). Secrets encrypted with Fernet.
+  </footer>
+
+  <script src="/static/settings.js"></script>
+</body>
+</html>

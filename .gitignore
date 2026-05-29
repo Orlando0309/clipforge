@@ -1,0 +1,15 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+
+# Local config + secrets (never commit)
+.env
+.clipforge_secret
+.clipforge_settings.json
+
+# Working dirs
+uploads/*
+clips/*
+!uploads/.gitkeep
+!clips/.gitkeep

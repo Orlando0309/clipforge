@@ -1,0 +1,39 @@
+[project]
+name = "clipforge"
+version = "0.1.0"
+description = "Agentic video highlight generator — turns a video into TikTok-ready clips"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.115.5",
+    "uvicorn[standard]==0.32.1",
+    "python-multipart==0.0.17",
+    "pydantic==2.10.3",
+    "pydantic-settings==2.7.0",
+    "python-dotenv==1.0.1",
+    # Agent framework
+    "langgraph==0.2.59",
+    "langchain-core==0.3.25",
+    # LLM gateway (multi-provider)
+    "litellm==1.55.3",
+    # Video / audio
+    # NOT pinned: YouTube changes constantly and stale yt-dlp breaks extraction.
+    # Keep this floating near latest; bump with `uv lock --upgrade-package yt-dlp`.
+    "yt-dlp>=2025.1.0",
+    "scenedetect[opencv]==0.6.5.2",
+    "faster-whisper==1.1.0",
+    # Audio-energy "buzz" detection (RMS/loudness peaks) fused with LLM scoring.
+    # Pulls scipy (used for peak detection) + numba/soundfile transitively.
+    "librosa>=0.10.2",
+    # Utilities
+    # httpx pinned <0.28 because litellm 1.55.3 requires httpx>=0.23,<0.28.
+    "httpx==0.27.2",
+    "sse-starlette==2.1.3",
+    "numpy==2.2.0",
+    "cryptography>=48.0.0",
+]
+
+[tool.uv]
+# This is an application, not an installable library — don't try to build/install
+# the project itself, just manage its dependencies in the venv.
+package = false

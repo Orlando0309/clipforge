@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ClipForge — viral clips from any video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="geo-bg" aria-hidden="true">
+    <span class="geo-blob geo-blob-1"></span>
+    <span class="geo-blob geo-blob-2"></span>
+    <span class="geo-blob geo-blob-3"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">✦</span>
+      <span class="brand-text">ClipForge</span>
+    </a>
+    <nav class="topnav">
+      <a class="topnav-link active" href="/">Studio</a>
+      <a class="topnav-link" href="/settings">Settings</a>
+      <span class="topnav-meta">{{ llm_model }}</span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Turn any video into <span class="hero-accent">scroll-stopping clips</span>.</h1>
+    <p>Drop a YouTube URL or upload a file. An agent pipeline finds the buzz moments,
+       stitches setups to their payoffs, and renders 9:16 clips with karaoke captions —
+       copy-paste ready for TikTok, Reels, and Shorts.</p>
+  </section>
+
+  <main class="layout">
+    <section class="card form-card" aria-label="job submission">
+      <form id="job-form" autocomplete="off">
+
+        <h2 class="card-title">Source</h2>
+        <div class="field">
+          <label for="youtube_url">YouTube URL</label>
+          <input id="youtube_url" name="youtube_url" type="url"
+                 placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+        <div class="or">— or —</div>
+        <div class="field">
+          <label for="file">Upload a video</label>
+          <input id="file" name="file" type="file" accept="video/*">
+        </div>
+
+        <h2 class="card-title">Clip type</h2>
+        <p class="field-hint">Pick the vibes you want the agent to chase. Multi-select.</p>
+        <div class="chip-grid" id="clip-types">
+          <button type="button" class="chip chip-auto active" data-value=""><span class="chip-emoji">✨</span>Let AI detect</button>
+          <button type="button" class="chip" data-value="reaction"><span class="chip-emoji">😱</span>Reaction</button>
+          <button type="button" class="chip" data-value="funny"><span class="chip-emoji">😂</span>Funny</button>
+          <button type="button" class="chip" data-value="fail/win"><span class="chip-emoji">🏆</span>Fail/Win</button>
+          <button type="button" class="chip" data-value="wholesome"><span class="chip-emoji">🥹</span>Wholesome</button>
+          <button type="button" class="chip" data-value="drama"><span class="chip-emoji">🔥</span>Drama</button>
+          <button type="button" class="chip" data-value="quotable"><span class="chip-emoji">💬</span>Quotable</button>
+          <button type="button" class="chip" data-value="unexpected"><span class="chip-emoji">🙃</span>Unexpected</button>
+        </div>
+
+        <div class="field">
+          <label for="extra_prompt">Include specific moments <span class="field-meta"><span id="extra-count">0</span>/500</span></label>
+          <textarea id="extra_prompt" name="extra_prompt" rows="2" maxlength="500"
+                    placeholder="e.g. moments where the host talks about pricing"></textarea>
+        </div>
+
+        <h2 class="card-title">Auto-cut</h2>
+        <p class="field-hint">No fixed clip count — ClipForge keeps every moment that clears the buzz threshold.</p>
+        <div class="field">
+          <label for="sensitivity">
+            Sensitivity <span class="field-value" id="sensitivity-value"></span>
+          </label>
+          <input id="sensitivity" name="sensitivity" type="range"
+                 min="0" max="1" step="0.05" value="{{ default_sensitivity }}">
+          <div class="range-ends"><span>strict</span><span>generous</span></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="max_clips">Max clips (0 = auto)</label>
+            <input id="max_clips" name="max_clips" type="number"
+                   min="0" max="30" value="{{ default_max_clips }}">
+          </div>
+          <div class="field">
+            <label for="clip_target_duration">Target seconds each</label>
+            <input id="clip_target_duration" name="clip_target_duration" type="number"
+                   min="5" max="180" value="{{ default_target_duration }}">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="clip_min_duration">Min seconds</label>
+            <input id="clip_min_duration" name="clip_min_duration" type="number"
+                   min="5" max="180" value="{{ default_min_duration }}">
+          </div>
+          <div class="field">
+            <label for="clip_max_duration">Max seconds</label>
+            <input id="clip_max_duration" name="clip_max_duration" type="number"
+                   min="5" max="180" value="{{ default_max_duration }}">
+          </div>
+        </div>
+
+        <button type="submit" class="primary-button">
+          <span>Forge clips</span>
+          <span class="primary-button-arrow">→</span>
+        </button>
+      </form>
+    </section>
+
+    <section id="status-panel" class="card status-card" hidden>
+      <h2 class="card-title">Pipeline</h2>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+        </div>
+        <span class="progress-label" id="progress-label">queued</span>
+      </div>
+      <ol class="stages" id="stages">
+        <li data-stage="ingested">ingest</li>
+        <li data-stage="analyzed">analyze ∥</li>
+        <li data-stage="scored">score</li>
+        <li data-stage="selected">select</li>
+        <li data-stage="composed">compose ∥</li>
+        <li data-stage="done">render ∥</li>
+      </ol>
+      <details class="log-details">
+        <summary>agent log</summary>
+        <pre id="log"></pre>
+      </details>
+    </section>
+
+    <section id="clips-panel" class="card clips-card" hidden>
+      <h2 class="card-title">Clips</h2>
+      <div id="clips-grid" class="clips-grid"></div>
+    </section>
+
+    <section id="error-panel" class="card error-card" hidden>
+      <h2 class="card-title">⚠ Error</h2>
+      <pre id="error-text"></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built with LangGraph · LiteLLM · faster-whisper · PySceneDetect · ffmpeg
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
